@@ -1,0 +1,20 @@
+name: Windows installer
+on:
+  push:
+    branches: ["windows-build"]
+    paths: ["ready.txt"]
+permissions:
+  contents: write
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat part.* > MAURIMAX-Setup.exe
+          echo "$(cat sum.txt)  MAURIMAX-Setup.exe" | sha256sum -c -
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view windows >/dev/null 2>&1 || gh release create windows --target windows-build --latest=false --title "MAURIMAX for Windows" --notes "Windows may warn on first run: More info, then Run anyway."
+          gh release upload windows MAURIMAX-Setup.exe --clobber
