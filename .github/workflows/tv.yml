@@ -1,0 +1,20 @@
+name: TV APK
+on:
+  push:
+    branches: ["tv-build"]
+    paths: ["ready.txt"]
+permissions:
+  contents: write
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat part.* > MAURIMAX-TV.apk
+          echo "$(cat sum.txt)  MAURIMAX-TV.apk" | sha256sum -c -
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view tv >/dev/null 2>&1 || gh release create tv --target tv-build --latest=false --title "MAURIMAX for Android TV" --notes "Allow installing from unknown sources, then open the file."
+          gh release upload tv MAURIMAX-TV.apk --clobber
